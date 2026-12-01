@@ -1,6 +1,6 @@
 # Writing your spec
 
-Your team's first job is your peripheral's `SPEC.md`. It's due at the **spec freeze on 11 Dec**.
+Your team's first job is your peripheral's `SPEC.md`. It's due at the **spec freeze on Fri 29 Jan**. Use the Christmas break to draft it.
 
 You don't need to know any Verilog to write a spec. It's a plan: **what the game can tell your peripheral, what it can ask it, and what it does on its own.** If you can answer the questions below, you can write a spec.
 
@@ -56,7 +56,7 @@ Rules of thumb:
    - **AND** (the game team): "Could you write the game with these registers?"
    - **OR** (integration): pins, slot and size.
    - **The technical lead**, who gives the final approval.
-4. Fix what they ask for, and merge **before 11 Dec**.
+4. Fix what they ask for, and merge **by Fri 29 Jan**.
 
 A first draft that's 80% right and reviewed is much better than a perfect one that's late. "Open questions" (§8) is the right place for anything you're unsure about.
 

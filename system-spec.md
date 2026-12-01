@@ -1,6 +1,6 @@
 # System spec
 
-> Owned by **OR**. Sections marked **TBD** are filled in before the December spec freeze.
+> Owned by **OR**. Sections marked **TBD** are filled in before the spec freeze (Fri 29 Jan).
 
 ## The chip
 

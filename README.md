@@ -27,9 +27,10 @@ Everything about the **Bristol Silicon Society** chip in one place: a RISC-V (Ti
 
 | When | Milestone |
 |---|---|
-| Nov 2026 | Teams formed; specs drafted |
-| Mid Dec 2026 | **Spec freeze**: register tables locked (changes need a `spec-change` issue) |
-| Before Christmas | v0.1 stubs of every peripheral pass T1 |
-| Mid Feb 2027 | v0.2: first real behaviour; first full-chip FPGA build |
-| Mid Mar 2027 | **Design freeze**: v1.0 of everything, under size budget |
-| April 2027 | Tape-out on TTGF27a |
+| Nov 2026 | Teams formed; first team social (30 Nov) |
+| Dec 2026 | Tasks and spec questions released over Christmas |
+| Fri 29 Jan 2027 | **Spec freeze**: register tables locked (changes need a `spec-change` issue) |
+| Fri 12 Feb 2027 | v0.1 stubs of every peripheral pass T1 |
+| Fri 5 Mar 2027 | v0.2: first real behaviour; first full-chip FPGA build |
+| Fri 26 Mar 2027 | **Design freeze**: v1.0 of everything, under size budget |
+| April 2027 | Integration, FPGA testing and tape-out on TTGF27a (exact deadline to be confirmed by Tiny Tapeout) |

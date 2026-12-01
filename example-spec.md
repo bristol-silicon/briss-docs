@@ -77,9 +77,9 @@ while (1) {
 
 | Version | Done when | Target |
 |---|---|---|
-| v0.1 | All 4 registers exist and read back (no counting yet); T1, T2 pass | Before Christmas |
-| v0.2 | Counting and `DONE` work; T3–T5, T7 pass | Mid February |
-| v1.0 | `REPEAT` and pause work; T1–T8 pass; under size budget | Mid March (design freeze) |
+| v0.1 | All 4 registers exist and read back (no counting yet); T1, T2 pass | Fri 12 Feb |
+| v0.2 | Counting and `DONE` work; T3–T5, T7 pass | Fri 5 Mar |
+| v1.0 | `REPEAT` and pause work; T1–T8 pass; under size budget | Fri 26 Mar (design freeze) |
 
 ## 8. Open questions
 

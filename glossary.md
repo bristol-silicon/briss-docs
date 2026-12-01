@@ -80,6 +80,6 @@ Every term you'll hear at BriSS, in plain English, roughly grouped.
 |---|---|
 | **SPEC.md** | Your peripheral's plan: purpose, pins, registers, behaviour, checks |
 | **`briss_regs.h`** | The C file listing every peripheral's register addresses, copied by hand from each SPEC.md |
-| **Spec freeze** | 11 Dec: register tables are locked. Changes after this need a `spec-change` issue |
+| **Spec freeze** | Fri 29 Jan: register tables are locked. Changes after this need a `spec-change` issue |
 | **v0.1 / v0.2 / v1.0** | The version milestones. See the [README](README.md) |
 | **Size budget** | How much chip area your peripheral may use, set by OR |
