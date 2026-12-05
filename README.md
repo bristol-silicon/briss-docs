@@ -1,4 +1,8 @@
+<p align="center"><img src="https://raw.githubusercontent.com/bristol-silicon/.github/main/assets/social-briss-docs.svg" alt="BriSS chip docs" width="100%"></p>
+
 # BriSS chip docs
+
+> 🌐 **Easier to read as a website:** [bristol-silicon.github.io/briss-docs](https://bristol-silicon.github.io/briss-docs/)
 
 Everything about the **Bristol Silicon Society** chip in one place: a RISC-V (TinyQV) games chip with peripherals built by six teams, taped out on the Tiny Tapeout GF180 shuttle (TTGF27a, April 2027).
 

@@ -1,0 +1,105 @@
+title: BriSS chip docs
+description: Everything about the Bristol Silicon Society RISC-V games chip, in one place.
+remote_theme: just-the-docs/just-the-docs@v0.10.1
+plugins:
+  - jekyll-remote-theme
+  - jekyll-relative-links
+  - jekyll-optional-front-matter
+  - jekyll-titles-from-headings
+  - jekyll-readme-index
+  - jekyll-default-layout
+relative_links:
+  enabled: true
+  collections: false
+titles_from_headings:
+  enabled: true
+  strip_title: false
+color_scheme: dark
+logo: "https://raw.githubusercontent.com/bristol-silicon/.github/main/assets/logo.svg"
+search_enabled: true
+heading_anchors: true
+aux_links:
+  "GitHub": "https://github.com/bristol-silicon"
+  "Instagram": "https://www.instagram.com/bristolsilicon/"
+aux_links_new_tab: true
+gh_edit_link: true
+gh_edit_link_text: "Edit this page on GitHub"
+gh_edit_repository: "https://github.com/bristol-silicon/briss-docs"
+gh_edit_branch: "main"
+gh_edit_view_mode: "edit"
+footer_content: "Bristol Silicon Society (BriSS) · University of Bristol · Taping out on Tiny Tapeout, April 2027"
+callouts:
+  note:
+    color: blue
+exclude:
+  - Gemfile
+  - Gemfile.lock
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+  - scope:
+      path: "README.md"
+    values:
+      nav_order: 1
+  - scope:
+      path: "start-here.md"
+    values:
+      nav_order: 2
+  - scope:
+      path: "setup.md"
+    values:
+      nav_order: 3
+  - scope:
+      path: "your-first-pr.md"
+    values:
+      nav_order: 4
+  - scope:
+      path: "how-peripherals-work.md"
+    values:
+      nav_order: 5
+  - scope:
+      path: "example-walkthrough.md"
+    values:
+      nav_order: 6
+  - scope:
+      path: "writing-your-spec.md"
+    values:
+      nav_order: 7
+  - scope:
+      path: "example-spec.md"
+    values:
+      nav_order: 8
+  - scope:
+      path: "glossary.md"
+    values:
+      nav_order: 9
+  - scope:
+      path: "system-spec.md"
+    values:
+      nav_order: 10
+  - scope:
+      path: "teams.md"
+    values:
+      nav_order: 11
+  - scope:
+      path: "git-guide.md"
+    values:
+      nav_order: 12
+  - scope:
+      path: "coding-guide.md"
+    values:
+      nav_order: 13
+  - scope:
+      path: "review-checklist.md"
+    values:
+      nav_order: 14
+  - scope:
+      path: "decision-log.md"
+    values:
+      nav_order: 15
+  - scope:
+      path: "practice"
+    values:
+      nav_exclude: true
