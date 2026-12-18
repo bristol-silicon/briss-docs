@@ -54,10 +54,6 @@ defaults:
   - scope:
       path: "your-first-peripheral.md"
     values:
-      nav_order: 3.5
-  - scope:
-      path: "your-first-pr.md"
-    values:
       nav_order: 4
   - scope:
       path: "how-peripherals-work.md"
@@ -68,41 +64,45 @@ defaults:
     values:
       nav_order: 6
   - scope:
-      path: "writing-your-spec.md"
+      path: "example-spec.md"
     values:
       nav_order: 7
   - scope:
-      path: "example-spec.md"
+      path: "writing-your-spec.md"
     values:
       nav_order: 8
   - scope:
-      path: "glossary.md"
+      path: "git-guide.md"
     values:
       nav_order: 9
   - scope:
-      path: "system-spec.md"
+      path: "your-first-pr.md"
     values:
       nav_order: 10
   - scope:
-      path: "teams.md"
+      path: "coding-guide.md"
     values:
       nav_order: 11
   - scope:
-      path: "git-guide.md"
+      path: "review-checklist.md"
     values:
       nav_order: 12
   - scope:
-      path: "coding-guide.md"
+      path: "teams.md"
     values:
       nav_order: 13
   - scope:
-      path: "review-checklist.md"
+      path: "system-spec.md"
     values:
       nav_order: 14
   - scope:
-      path: "decision-log.md"
+      path: "glossary.md"
     values:
       nav_order: 15
+  - scope:
+      path: "decision-log.md"
+    values:
+      nav_order: 16
   - scope:
       path: "practice"
     values:
