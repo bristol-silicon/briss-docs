@@ -69,3 +69,7 @@ A first draft that's 80% right and reviewed is much better than a perfect one th
 | No reset values | Every register needs one, even if it's 0 |
 | A check you can't test, e.g. "works correctly" | "After writing 5 to `X`, reading `X` returns 5" |
 | Planning a huge feature list | Plan v1.0 small. You can't add features after the design freeze, but you can always drop them |
+
+## Next
+
+- Send your spec in: [Git in 10 minutes](git-guide.md), then [your first pull request](your-first-pr.md)

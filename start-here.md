@@ -62,9 +62,9 @@ SPEC.md  →  Verilog  →  tests  →  FPGA  →  chip layout (GDS)  →  real 
 ## Your first three steps
 
 1. **Get set up:** follow [setup.md](setup.md). The easiest way is one click in your browser.
-2. **Practise the workflow:** follow [your-first-pr.md](your-first-pr.md). No Verilog needed.
+2. **Build something small:** follow [your-first-peripheral.md](your-first-peripheral.md) and make a coin counter pass its 5 tests.
 3. **See a real peripheral:** read [example-walkthrough.md](example-walkthrough.md), which goes through the example peripheral line by line.
 
-Then open your team's repo, read its `SPEC.md`, and pick a task.
+Then open your team's repo, read its `SPEC.md`, and help write it ([writing-your-spec.md](writing-your-spec.md)). When you're ready to send your work in, read [git-guide.md](git-guide.md) and [your-first-pr.md](your-first-pr.md).
 
 Stuck on a word? See the [glossary](glossary.md).
