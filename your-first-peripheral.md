@@ -1,6 +1,6 @@
 # Your first peripheral: a coin counter
 
-In about 30–45 minutes you'll design a small piece of real chip hardware in Verilog, then prove it works with automated tests. It's the same loop every team uses for the real chip: **write the Verilog → `make` → PASS or FAIL → fix → repeat**.
+In about 2–3 hours (best done at a workshop, with someone to ask) you'll design a small piece of real chip hardware in Verilog, then prove it works with automated tests. It's the same loop every team uses for the real chip: **write the Verilog → `make` → PASS or FAIL → fix → repeat**.
 
 No experience needed. If you've never written Verilog, that's fine; this page explains every line.
 
@@ -51,6 +51,30 @@ The signals you'll use:
 | `data_out` | out | The number the CPU reads back |
 | `data_ready` | out | Set to 1: "your read is ready" |
 | `uo_out` | out | The 8 output pins (LEDs) |
+
+## If you've done some VHDL
+
+Good news: you already know the hard ideas (signals, clocked processes, `if`/`elsif`). Verilog mostly just spells them differently. Keep this table open while you work.
+
+| VHDL | Verilog (what you'll write here) |
+|---|---|
+| `signal coins : std_logic_vector(7 downto 0);` | `reg [7:0] coins;` |
+| `if rising_edge(clk) then` | `always @(posedge clk) begin` |
+| `if rst_n = '0' then` | `if (!rst_n) begin` |
+| `elsif cond then` | `end else if (cond) begin` |
+| `end if;` / `end process;` | `end` |
+| `coins <= coins + unsigned(data_in(7 downto 0));` | `coins <= coins + data_in[7:0];` |
+| `x <= a when sel = '1' else b;` | `assign x = sel ? a : b;` |
+| `/=` (not equal) | `!=` |
+| `x"04"` | `6'h4` (6 bits wide, hex 4) |
+| `-- comment` | `// comment` |
+
+Four things that catch VHDL people out:
+
+- **`begin` … `end` replaces `then` … `end if;`.** Every `begin` needs its own `end`. A missing `end` is the most common error in this tutorial.
+- **`reg` or `wire`?** VHDL just says `signal`. In Verilog, use `reg` for anything you set inside `always @(posedge clk)`, and `wire` for anything you set with `assign`.
+- **Verilog doesn't complain about sizes.** VHDL refuses to add vectors of different widths. Verilog quietly chops or pads them, so check your `[7:0]`s yourself.
+- **No `library`/`use` lines and no type conversions.** Adding numbers just works.
 
 ## Step B: somewhere to store the coins
 
