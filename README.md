@@ -10,11 +10,12 @@ Everything about the **Bristol Silicon Society** chip in one place: a RISC-V (Ti
 
 1. [start-here.md](start-here.md): what we're building and how it fits together
 2. [setup.md](setup.md): get the tools working (one click with Codespaces)
-3. [your-first-pr.md](your-first-pr.md): practise the GitHub workflow
-4. [how-peripherals-work.md](how-peripherals-work.md): registers, addresses and the bus, in plain English
-5. [example-walkthrough.md](example-walkthrough.md): the example peripheral, line by line
-6. [writing-your-spec.md](writing-your-spec.md): how to write your team's SPEC.md, with a worked [example](example-spec.md)
-7. [glossary.md](glossary.md): every term in one place
+3. [your-first-peripheral.md](your-first-peripheral.md): **build your first piece of hardware** (a coin counter, 30–45 min)
+4. [your-first-pr.md](your-first-pr.md): practise the GitHub workflow
+5. [how-peripherals-work.md](how-peripherals-work.md): registers, addresses and the bus, in plain English
+6. [example-walkthrough.md](example-walkthrough.md): the example peripheral, line by line
+7. [writing-your-spec.md](writing-your-spec.md): how to write your team's SPEC.md, with a worked [example](example-spec.md)
+8. [glossary.md](glossary.md): every term in one place
 
 ## Reference
 

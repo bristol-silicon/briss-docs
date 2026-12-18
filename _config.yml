@@ -52,6 +52,10 @@ defaults:
     values:
       nav_order: 3
   - scope:
+      path: "your-first-peripheral.md"
+    values:
+      nav_order: 3.5
+  - scope:
       path: "your-first-pr.md"
     values:
       nav_order: 4

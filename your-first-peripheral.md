@@ -1,0 +1,242 @@
+# Your first peripheral: a coin counter
+
+In about 30–45 minutes you'll design a small piece of real chip hardware in Verilog, then prove it works with automated tests. It's the same loop every team uses for the real chip: **write the Verilog → `make` → PASS or FAIL → fix → repeat**.
+
+No experience needed. If you've never written Verilog, that's fine; this page explains every line.
+
+## What you're building
+
+A coin counter for the game. The CPU talks to it through three **registers**, each at its own **address**:
+
+| Address | Name | The CPU… | What happens |
+|---|---|---|---|
+| 0x00 | COINS | **reads** it | gets back how many coins there are (0–255) |
+| 0x04 | ADD | **writes** a number to it | that many coins are added |
+| 0x08 | CLEAR | **writes** anything to it | coins go back to 0 |
+
+Three more rules:
+- After reset, coins = 0.
+- The 8 output pins (`uo_out`) always show the count. With LEDs on them, 5 coins = `00000101`.
+- Past 255 it wraps round, like a car's odometer: 250 + 10 = **4**.
+
+Think of the peripheral as a box next to the CPU. The CPU can't see inside; it can only read and write those numbered slots.
+
+## Set up (5–10 minutes)
+
+1. Go to [**bristol-silicon/first-peripheral**](https://github.com/bristol-silicon/first-peripheral) and click **Use this template → Create a new repository**. Put it under **your own account**. It's your copy, so you can't break anything.
+2. In your new repo: **Code → Codespaces → Create codespace on main**. Pick the **4-core** machine if asked. The first start takes 5–10 minutes.
+3. If VS Code asks to install recommended extensions, click **Install**.
+4. In the terminal at the bottom, copy and paste this exact line, then press Enter:
+   ```bash
+   cd test && make
+   ```
+
+You'll see a table ending in **`TESTS=5 PASS=0 FAIL=5`**, plus some red errors mentioning `'z'`. **That's expected.** You haven't built anything yet, so the outputs aren't connected to anything (`z` means "a floating wire"). Your goal is to turn all 5 into PASS.
+
+From now on, to re-run the tests just type `make` (you're already in the `test` folder).
+
+## The file you'll edit
+
+Open **`src/peripheral.v`**. The top part, from `module tqvp_example (` down to `);`, is **the plug**: the inputs and outputs every peripheral on our chip has, so the CPU can talk to it. **Don't change it.** You write your design in the gap between `);` and `endmodule`.
+
+The signals you'll use:
+
+| Signal | In or out | What it is |
+|---|---|---|
+| `clk` | in | The clock. Hardware updates on every tick |
+| `rst_n` | in | Reset. **0** means "reset now" (the `_n` means active low) |
+| `address` | in | Which register the CPU is talking to |
+| `data_in` | in | The number the CPU is writing |
+| `data_write_n` | in | `2'b11` = not writing; anything else = writing |
+| `data_out` | out | The number the CPU reads back |
+| `data_ready` | out | Set to 1: "your read is ready" |
+| `uo_out` | out | The 8 output pins (LEDs) |
+
+## Step B: somewhere to store the coins
+
+Hardware that **remembers** a value is a `reg` (a register: in silicon, a row of flip-flops). Type this in the gap:
+
+```verilog
+    reg [7:0] coins;
+```
+
+- `[7:0]` = 8 bits, numbered 7 down to 0, so it holds 0–255
+- `coins` = the name you chose
+- `;` ends the statement
+
+## Step C: reset to zero
+
+Hardware does things **on every clock tick**. In Verilog that's an `always` block. Type this under your `reg` line:
+
+```verilog
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            coins <= 8'd0;
+        end
+    end
+```
+
+- `always @(posedge clk)` = "every time the clock rises from 0 to 1"
+- `begin` … `end` group lines together, like `{ }` in other languages. **Every `begin` needs its own `end`.**
+- `!rst_n` = "reset is active" (`!` means not)
+- `8'd0` = an 8-bit number, in decimal, equal to 0
+- Use `<=` inside `always` blocks. It means "update on the clock tick"
+
+Run `make`. Still 5 FAIL, but if you see the test table and no syntax error, your Verilog is valid. ✅
+
+## Step D: add coins (address 0x04)
+
+Now the `always` block also needs to say: **"otherwise, if the CPU is writing to 0x04, add the number it sent."**
+
+First, give "the CPU is writing" a name. Put this line **above** the `always` block:
+
+```verilog
+    wire writing = (data_write_n != 2'b11);
+```
+
+A `wire` is a name for a signal that's worked out continuously, not stored.
+
+**Your turn:** add an `else if` to the `always` block, between the reset's `end` and the final `end`. You'll need:
+- "and" is `&&`; "equals" is `==`
+- address 0x04 is written `6'h4` (the address is 6 bits wide)
+- the CPU's number is `data_in[7:0]` (just the bottom 8 bits)
+
+```verilog
+        end else if ( ___ && ___ ) begin
+            ___
+        end
+```
+
+<details markdown="1">
+<summary>Show the answer</summary>
+
+```verilog
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            coins <= 8'd0;
+        end else if (writing && address == 6'h4) begin
+            coins <= coins + data_in[7:0];
+        end
+    end
+```
+
+</details>
+
+## Step E: clear (address 0x08)
+
+**Your turn:** add one more `else if`: "if writing **and** the address is 0x08, coins becomes 0". It's the same shape as Step D.
+
+Common mistakes:
+- Using `6'h0` instead of `6'h8`. 0x00 is COINS, the one the CPU *reads*.
+- A missing `end`. Count your `begin`s and `end`s; they must match.
+
+<details markdown="1">
+<summary>Show the answer</summary>
+
+```verilog
+        end else if (writing && address == 6'h8) begin
+            coins <= 8'd0;
+        end
+    end
+```
+
+</details>
+
+## Step F: let the CPU read the coins
+
+Reading doesn't change anything, so it doesn't need the clock. `data_out` just always shows the right value for the current address. That's a plain wire connection, made with `assign`. Put it below the `always` block.
+
+Verilog has a one-line if/else:
+```verilog
+assign something = (condition) ? value_if_true : value_if_false;
+```
+
+One catch: `data_out` is **32 bits** but `coins` is only **8**. Pad the top with zeros: `{24'h0, coins}` (the curly brackets join bits together).
+
+**Your turn:** write `data_out`: coins when the address is 0x00, otherwise 0. Then add this line as it is:
+
+```verilog
+    assign data_ready = 1'b1;
+```
+
+<details markdown="1">
+<summary>Show the answer</summary>
+
+```verilog
+    assign data_out   = (address == 6'h0) ? {24'h0, coins} : 32'h0;
+    assign data_ready = 1'b1;
+```
+
+</details>
+
+> **Why isn't `data_read_n` used?** Because reading our coins doesn't change anything. You'd only need it if reading *does* something, like a random-number peripheral that gives a new number every read.
+
+## Step G: the last outputs
+
+Every output must be connected to something, or the chip has floating wires.
+
+1. **LEDs.** Your turn: connect `uo_out` to `coins` with an `assign`.
+2. **No interrupts.** Copy this line:
+   ```verilog
+       assign user_interrupt = 1'b0;
+   ```
+3. **Unused inputs.** This tells the tools you're deliberately not using them, so they don't give warnings:
+   ```verilog
+       wire _unused = &{ui_in, data_read_n, data_in[31:8], 1'b0};
+   ```
+
+Run `make`. You're aiming for:
+
+```
+** TESTS=5 PASS=5 FAIL=0 SKIP=0 **
+```
+
+🎉 **You've designed working chip hardware and proved it with tests.**
+
+<details markdown="1">
+<summary>Show the complete answer</summary>
+
+```verilog
+    reg [7:0] coins;
+    wire writing = (data_write_n != 2'b11);
+
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            coins <= 8'd0;
+        end else if (writing && address == 6'h4) begin
+            coins <= coins + data_in[7:0];
+        end else if (writing && address == 6'h8) begin
+            coins <= 8'd0;
+        end
+    end
+
+    assign data_out       = (address == 6'h0) ? {24'h0, coins} : 32'h0;
+    assign data_ready     = 1'b1;
+    assign uo_out         = coins;
+    assign user_interrupt = 1'b0;
+
+    wire _unused = &{ui_in, data_read_n, data_in[31:8], 1'b0};
+```
+
+</details>
+
+## Bonus: break it on purpose
+
+Change `coins + data_in[7:0]` to `coins - data_in[7:0]` and run `make`. Test **t2** fails and shows you the value it got instead of the one it expected. That's how you'll debug for real. Change it back afterwards.
+
+Then open `test/test.py` and read the tests. Each one reads like a sentence: t2 says "write 5 to ADD, check COINS reads 5; write 3 more, check it reads 8". Writing tests like these is half of every team's job.
+
+## If something goes wrong
+
+| What you see | What it means |
+|---|---|
+| `syntax error` with a line number | A typo near that line: often a missing `;`, `end` or bracket |
+| `Unknown module type` or `unable to bind wire` | A name is spelt differently in two places |
+| `Unresolvable bit … 'z'` | An output isn't connected yet (have you done Step F and G?) |
+| A test **FAIL** with `assert X == Y` | Your design gave **X**, the test expected **Y**. Find which rule that test checks |
+
+## What's next
+
+- [How peripherals work](how-peripherals-work.md): the same ideas, with the bigger picture
+- [The Timer example spec](example-spec.md): what a full-size peripheral looks like. It counts on its own, has a status flag, and has edge cases
+- [Writing your spec](writing-your-spec.md): your team's first real task

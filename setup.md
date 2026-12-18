@@ -10,12 +10,14 @@ GitHub **Codespaces** gives you VS Code in your browser with everything already 
 2. Click the green **Code** button → **Codespaces** tab → **Create codespace on main**.
    - If you get the option, pick the **4-core** machine. The 2-core one may be too small for the toolset.
 3. Wait for it to build. **The first start takes 5–10 minutes**; after that it opens in seconds.
-4. In the terminal at the bottom, run:
+4. If VS Code asks to install **recommended extensions**, click **Install**. They give you Verilog colours and a waveform viewer.
+5. In the terminal at the bottom, copy and paste this exact line, then press Enter:
    ```bash
-   cd test
-   make
+   cd test && make
    ```
-   You should see `PASS`. You're set up.
+   You should see a table ending in `PASS`. You're set up.
+
+   (`cd test` moves into the `test` folder; `make` runs the tests. After the first time, you're already in `test`, so just type `make`.)
 
 **Cost:** Codespaces is free up to a monthly limit, which is plenty for weekly sessions. Students can get more free hours, plus other perks, through the [GitHub Student Developer Pack](https://education.github.com/pack).
 
@@ -78,5 +80,8 @@ git config --global user.email "you@example.com"
 | `git push` asks for a password | GitHub needs a token, not your password. Use Codespaces, or install the [GitHub CLI](https://cli.github.com/) and run `gh auth login` |
 | `Permission denied` when pushing | You haven't been added to the org yet, or your invite isn't accepted. Ask OR |
 | Codespace won't start | Try the 4-core machine, or ask in your team chat |
+| Terminal says **"running in recovery mode"** and `make` can't find anything | The Codespace setup failed. Press Cmd/Ctrl + Shift + P → **Codespaces: Rebuild Container**. If it happens again, delete the Codespace and create a new one, then tell OR |
+| `make: *** No rule to make target` | You're in the wrong folder. Run `cd test` first (the terminal prompt should end in `/test`) |
+| Verilog has no colours | Install the **SystemVerilog** extension (by eirikpre), then Cmd/Ctrl + Shift + P → **Reload Window** |
 
 Still stuck after 20 minutes? Ask in your team's WhatsApp, with a screenshot of the error.
