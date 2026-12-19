@@ -6,7 +6,9 @@ No experience needed. If you've never written Verilog, that's fine; this page ex
 
 ## What you're building
 
-A coin counter for the game. The CPU talks to it through three **registers**, each at its own **address**:
+A coin counter for the game. Its full spec is [Peripheral spec: Coin counter](example-spec.md); read that first if you haven't. Here's the short version.
+
+The CPU talks to it through three **registers**, each at its own **address**:
 
 | Address | Name | The CPU… | What happens |
 |---|---|---|---|
@@ -261,6 +263,6 @@ Then open `test/test.py` and read the tests. Each one reads like a sentence: t2 
 
 ## What's next
 
-- [How peripherals work](how-peripherals-work.md): the same ideas, with the bigger picture
-- [The Timer example spec](example-spec.md): what a full-size peripheral looks like. It counts on its own, has a status flag, and has edge cases
+- [Example peripheral: line by line](example-walkthrough.md): a bigger peripheral that reads input pins and fires an interrupt
 - [Writing your spec](writing-your-spec.md): your team's first real task
+- [The Timer example spec](example-spec-timer.md): a bigger spec, with counting on its own, a status flag and edge cases

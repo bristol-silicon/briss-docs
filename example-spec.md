@@ -1,11 +1,10 @@
-# Peripheral spec: Timer (worked example)
+# Peripheral spec: Coin counter (worked example)
 
-> **This is an example.** The timer is made up and isn't on our chip. It shows what a finished `SPEC.md` looks like, so copy its style, not its contents.
-> See [writing-your-spec.md](writing-your-spec.md) for how its answers turned into these registers.
+> **This is an example.** It's the practice peripheral you'll build next in [Your first peripheral](your-first-peripheral.md). Read it first, so you know exactly what you're building. Every team's real `SPEC.md` has these same 8 sections.
 
 | | |
 |---|---|
-| **Team / sub-group** | Example / Timer |
+| **Team / sub-group** | Example / Coin counter |
 | **Owners** (2 names) | Alex Example, Sam Sample |
 | **Type** | Full peripheral |
 | **Slot number** | Given by OR |
@@ -14,62 +13,53 @@
 
 ## 1. Purpose
 
-Counts down from a number the game chooses and raises a flag when it reaches zero. The game uses it to do things at a steady pace (e.g. move the enemies every half second) without wasting time in counting loops.
+Keeps the player's coin count for the game. The game adds coins when the player picks them up, clears them at the start of a level, and reads the total to draw it on screen. The count is also shown on 8 LEDs, so you can see it working on the FPGA board without a screen.
 
 ## 2. Pins
 
-No pins. The timer only talks to the CPU.
-
 | Pin | Direction | Use |
 |---|---|---|
-| none | | |
+| `uo_out[7:0]` | out | Always equal to `COINS`, one bit per LED. 5 coins = `00000101` |
+| `ui_in[7:0]` | in | Not used |
 
 ## 3. Registers
 
 | Offset | Name | R/W | Bits | Reset value | Meaning |
 |---|---|---|---|---|---|
-| 0x00 | CTRL | R/W | 1:0 | 0 | Bit 0 `ENABLE`: 1 = counting, 0 = paused. Bit 1 `REPEAT`: 1 = start again from `RELOAD` after reaching zero |
-| 0x04 | RELOAD | R/W | 23:0 | 0 | The number to count down from, in clock ticks (24 MHz, so 12,000,000 = 0.5 s). Writing it also loads `COUNT` |
-| 0x08 | COUNT | R | 23:0 | 0 | The current count, in clock ticks. Writing does nothing |
-| 0x0C | STATUS | R/W | 0 | 0 | Bit 0 `DONE`: set to 1 when `COUNT` reaches zero. **Write 1 to clear**; writing 0 does nothing |
+| 0x00 | COINS | R | 7:0 | 0 | The number of coins, 0–255. Writing does nothing |
+| 0x04 | ADD | W | 7:0 | – | Writing *n* adds *n* coins to `COINS`. Reads as 0 |
+| 0x08 | CLEAR | W | – | – | Writing any value sets `COINS` to 0. Reads as 0 |
 
-Bits not listed read as 0. Offsets 0x10–0x3C are unused and read as 0.
+Bits not listed read as 0. Offsets 0x0C–0x3C are unused: reading gives 0, writing does nothing.
 
 ## 4. Behaviour
 
-- While `ENABLE` = 1 and `COUNT` > 0, `COUNT` goes down by 1 every clock tick.
-- When `COUNT` goes from 1 to 0, `DONE` is set to 1.
-  - If `REPEAT` = 1, `COUNT` is loaded from `RELOAD` on the same tick, so the timer keeps going with no gap.
-  - If `REPEAT` = 0, `COUNT` stays at 0 until the game writes `RELOAD` again.
-- Writing `RELOAD` immediately sets `COUNT` to the new value. It does not clear `DONE`.
-- `ENABLE` = 0 pauses the count. Setting it back to 1 carries on from where it stopped.
-- If `DONE` is being set on the same tick the game writes 1 to clear it, **setting wins**, so no event is lost.
-- `user_interrupt` is not used (always 0). The game checks `STATUS` instead.
+- After reset, `COINS` = 0.
+- Writing *n* to `ADD` makes `COINS` = `COINS` + *n* on the next clock tick. Only bits 7:0 of the written value are used.
+- Past 255 the count **wraps round**, like a car's odometer: 250 + 10 = 4. There's no "full" flag.
+- Writing anything to `CLEAR` makes `COINS` = 0 on the next clock tick.
+- `uo_out` always shows `COINS`, with no delay.
+- `user_interrupt` is not used (always 0). The game reads `COINS` whenever it wants.
 
 ## 5. Checks
 
-- **T1:** after reset, `CTRL`, `RELOAD`, `COUNT` and `STATUS` all read 0.
-- **T2:** writing `CTRL` = 0x3 and `RELOAD` = 0x123456 reads back the same values. Writing `RELOAD` = 0xFFFFFFFF reads back 0x00FFFFFF.
-- **T3:** writing `RELOAD` = 1000 makes `COUNT` read 1000 straight away (with `ENABLE` = 0).
-- **T4:** with `RELOAD` = 1000 and `ENABLE` = 1, after 100 clock ticks `COUNT` is about 900 (allow ±5 for bus delays).
-- **T5:** with `RELOAD` = 50, `ENABLE` = 1 and `REPEAT` = 0, after 60 ticks `COUNT` = 0 and `DONE` = 1.
-- **T6:** with `RELOAD` = 50, `ENABLE` = 1 and `REPEAT` = 1, after 60 ticks `DONE` = 1 and `COUNT` is between 35 and 45 (it reloaded and kept counting).
-- **T7:** with `DONE` = 1, writing 0 to `STATUS` leaves it at 1, and writing 1 clears it to 0.
-- **T8:** with the timer counting, setting `ENABLE` = 0 stops `COUNT` changing for 100 ticks.
+- **T1:** after reset, `COINS` reads 0.
+- **T2:** writing 5 to `ADD` makes `COINS` read 5. Writing 3 more makes it read 8.
+- **T3:** after adding 42, writing to `CLEAR` makes `COINS` read 0.
+- **T4:** after adding 0b10100101, `uo_out` shows 0b10100101.
+- **T5:** adding 250 then 10 makes `COINS` read 4 (it wrapped past 255).
 
 ## 6. How the game uses it
 
 ```c
-// Move the enemies every half second.
-BRISS_TIMER->reload = 12000000;                   // 0.5 s at 24 MHz
-BRISS_TIMER->ctrl   = TIMER_ENABLE | TIMER_REPEAT;
+// New level: start with no coins.
+BRISS_COINS->clear = 1;
 
 while (1) {
-    if (BRISS_TIMER->status & TIMER_DONE) {
-        BRISS_TIMER->status = TIMER_DONE;         // "got it": clear the flag
-        move_enemies();
+    if (player_touching_coin()) {
+        BRISS_COINS->add = 1;                     // picked up one coin
     }
-    read_buttons_and_move_player();
+    draw_number(BRISS_COINS->coins);              // show the total on screen
 }
 ```
 
@@ -77,11 +67,27 @@ while (1) {
 
 | Version | Done when | Target |
 |---|---|---|
-| v0.1 | All 4 registers exist and read back (no counting yet); T1, T2 pass | Fri 12 Feb |
-| v0.2 | Counting and `DONE` work; T3–T5, T7 pass | Fri 5 Mar |
-| v1.0 | `REPEAT` and pause work; T1–T8 pass; under size budget | Fri 26 Mar (design freeze) |
+| v0.1 | `COINS` reads 0 and `uo_out` is wired up; T1 passes | (practice: step F) |
+| v1.0 | Adding, clearing and wrapping work; T1–T5 pass | (practice: step G) |
 
 ## 8. Open questions
 
-- 24 bits only reaches about 0.7 s (2²⁴ ÷ 24 MHz). Is that long enough? If not, do we add a "divide the clock by 256 first" option rather than making the counter bigger, since a bigger counter costs area?
-- Would the game ever want two timers at once?
+- Is 255 coins enough? A 16-bit count would reach 65,535 but costs 8 more flip-flops of chip area.
+- Should the game get an interrupt every 100 coins (for an extra life), or just check `COINS` itself?
+
+## How this spec came from the 8 questions
+
+When you write your own spec ([Writing your spec](writing-your-spec.md)), you answer 8 questions. Here's how the coin counter's answers became the spec above:
+
+| Question | Coin counter's answer | Became |
+|---|---|---|
+| 1. Tell | "Add this many coins", "clear them" | `ADD` (W), `CLEAR` (W) |
+| 2. Ask | "How many coins are there?" | `COINS` (R) |
+| 3. On its own | Nothing: it only changes when told | Behaviour section |
+| 4. Events | None | No interrupt |
+| 5. Reset | 0 coins | Reset value column |
+| 6. Pins | Show the count on 8 LEDs | `uo_out` |
+| 7. Smallest | `COINS` reads 0 and the LEDs are wired up | v0.1 |
+| 8. Prove | 5 checks | T1–T5 |
+
+Next: [build it](your-first-peripheral.md).

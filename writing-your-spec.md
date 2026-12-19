@@ -33,9 +33,9 @@ Rules of thumb:
 - **Say what writing a read-only register does** (usually nothing) and what reading a write-only one gives (usually 0).
 - **Flags the game clears:** say how. "Write 1 to clear" is the usual way.
 
-## Step 3: look at the worked example
+## Step 3: look at the worked examples
 
-[example-spec.md](example-spec.md) is a complete spec for a **made-up timer peripheral**. It isn't one of ours, so copy its *style* but not its contents. Here's how its answers to the questions turned into registers:
+You've already seen the [coin counter spec](example-spec.md), which is small. [example-spec-timer.md](example-spec-timer.md) is a bigger complete spec, for a **made-up timer peripheral**. It isn't one of ours, so copy its *style* but not its contents. Here's how its answers to the questions turned into registers:
 
 | Question | Timer's answer | Became |
 |---|---|---|
@@ -72,4 +72,5 @@ A first draft that's 80% right and reviewed is much better than a perfect one th
 
 ## Next
 
+- See a bigger finished one: [the Timer example spec](example-spec-timer.md)
 - Send your spec in: [Git in 10 minutes](git-guide.md), then [your first pull request](your-first-pr.md)

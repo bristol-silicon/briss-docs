@@ -10,15 +10,16 @@ Everything about the **Bristol Silicon Society** chip in one place: a RISC-V (Ti
 
 1. [start-here.md](start-here.md): what we're building and how it fits together
 2. [setup.md](setup.md): get the tools working (one click with Codespaces)
-3. [your-first-peripheral.md](your-first-peripheral.md): **build your first piece of hardware** (a coin counter, 2–3 hours)
-4. [how-peripherals-work.md](how-peripherals-work.md): registers, addresses and the bus, in plain English
-5. [example-walkthrough.md](example-walkthrough.md): the example peripheral, line by line
-6. [example-spec.md](example-spec.md): a finished spec to copy from (the Timer)
+3. [how-peripherals-work.md](how-peripherals-work.md): registers, addresses and the bus, in plain English
+4. [example-spec.md](example-spec.md): the coin counter's spec, a small worked example
+5. [your-first-peripheral.md](your-first-peripheral.md): **build the coin counter yourself** (2–3 hours)
+6. [example-walkthrough.md](example-walkthrough.md): a bigger peripheral, line by line
 7. [writing-your-spec.md](writing-your-spec.md): how to write your team's SPEC.md
-8. [git-guide.md](git-guide.md): Git in 10 minutes
-9. [your-first-pr.md](your-first-pr.md): send your work in as a pull request
-10. [coding-guide.md](coding-guide.md): rules for writing Verilog
-11. [review-checklist.md](review-checklist.md): reviewing someone's pull request
+8. [example-spec-timer.md](example-spec-timer.md): a bigger finished spec (the Timer)
+9. [git-guide.md](git-guide.md): Git in 10 minutes
+10. [your-first-pr.md](your-first-pr.md): send your work in as a pull request
+11. [coding-guide.md](coding-guide.md): rules for writing Verilog
+12. [review-checklist.md](review-checklist.md): reviewing someone's pull request
 
 ## Reference
 

@@ -108,5 +108,7 @@ The chip has numbered **slots**. OR gives each peripheral a slot, and from then 
 
 ## Next
 
-- See all of this in real code: [example-walkthrough.md](example-walkthrough.md)
+- See these ideas in a real spec: [the coin counter spec](example-spec.md)
+- Then build it yourself: [your first peripheral](your-first-peripheral.md) (2–3 hours)
+- Then see a bigger one in real code: [example-walkthrough.md](example-walkthrough.md)
 - Words you don't know: [glossary.md](glossary.md)
