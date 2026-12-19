@@ -10,6 +10,8 @@ Every term you'll hear at BriSS, in plain English, roughly grouped.
 | **Tape-out** | Sending the finished design to be manufactured. Ours is April 2027 |
 | **Tiny Tapeout** | The project that lets students get small designs made cheaply, by sharing one chip between many designs |
 | **Tile** | One unit of chip area on Tiny Tapeout. Our design is 3×4 tiles |
+| **Full peripheral** | A peripheral with the full plug: up to 16 registers of up to 32 bits, and possibly an interrupt |
+| **Byte peripheral** | A smaller peripheral: up to 16 registers of 8 bits, no interrupt. Gamepad, rotary and random are byte peripherals |
 | **GF180** | The manufacturing process we use: GlobalFoundries, 180 nanometre |
 | **PDK** | Process Design Kit: the rules and building blocks for a specific factory process |
 | **GDS** | The final chip layout file: the actual shapes that get printed on silicon |

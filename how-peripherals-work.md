@@ -100,6 +100,23 @@ assign data_out = (address == 6'h00) ? {24'b0, x_pos} :
 assign data_ready = 1;                       // answer is always ready straight away
 ```
 
+## Byte peripherals
+
+Small peripherals (gamepad, rotary, random) use a **simpler plug**, called a **byte peripheral**. Same idea, fewer wires:
+
+| Full peripheral | Byte peripheral |
+|---|---|
+| Up to 16 registers, every 4 addresses (0x00, 0x04 ... 0x3C) | Up to 16 registers, at every address (0x0, 0x1 ... 0xF) |
+| `address` is 6 bits | `address` is 4 bits |
+| Registers can be up to 32 bits | Every register is **8 bits** |
+| `data_write_n` (2 bits) says how many bytes | `data_write` (1 bit): 1 = "writing now" |
+| `data_read_n` and `data_ready` | Neither: just set `data_out` for whatever `address` is |
+| `user_interrupt` available in some slots | **No interrupt**. Use a status register the game reads |
+
+Everything else is the same: `clk`, `rst_n`, `ui_in`, `uo_out`, and the rule that a write only lasts one tick. The tests use `tqv.write_reg(addr, value)` and `tqv.read_reg(addr)` instead of `write_byte_reg` / `read_byte_reg`.
+
+Why bother? A byte peripheral is smaller, so it costs less chip area, and the chip has separate byte slots, so it doesn't take a full slot away from video or audio.
+
 ## Where your peripheral lives on the chip
 
 The chip has numbered **slots**. OR gives each peripheral a slot, and from then on the game reaches your registers at **slot base address + register offset**. The game team copies your register table from `SPEC.md` into `briss_regs.h`, so the C code knows the addresses.

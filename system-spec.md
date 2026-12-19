@@ -27,6 +27,24 @@ Every peripheral has the same ports (see `src/peripheral.v` in the template):
 | `data_ready` | 1 | Set high when a read result is ready |
 | `user_interrupt` | 1 | Interrupt to the CPU |
 
+### Byte peripherals
+
+Gamepad, rotary and random use the smaller **byte** plug (16 registers of 8 bits, no interrupt):
+
+| Signal | Width | Meaning |
+|---|---|---|
+| `clk`, `rst_n` | 1 | Clock, active-low reset |
+| `ui_in` | 8 | Chip input pins |
+| `uo_out` | 8 | This peripheral's output pins |
+| `address` | 4 | Register address, 0x0–0xF |
+| `data_write` | 1 | 1 = the CPU is writing this tick |
+| `data_in` | 8 | Data from the CPU |
+| `data_out` | 8 | Data to the CPU for the current `address` |
+
+### Interrupts
+
+Only full-peripheral slots at 0x100–0x1FF have an interrupt line; slots at 0x200–0x2FF and all byte slots don't. OR decides which peripheral gets which.
+
 ## Slot map — TBD
 
 | Slot | Peripheral | Type | Size budget (cells) |
