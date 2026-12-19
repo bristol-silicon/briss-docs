@@ -32,6 +32,7 @@ Rules of thumb:
 - **Names in CAPITALS**, short, with no spaces: `BUTTONS`, `TONE_FREQ`, `SPRITE_X`.
 - **Say what writing a read-only register does** (usually nothing) and what reading a write-only one gives (usually 0).
 - **Flags the game clears:** say how. "Write 1 to clear" is the usual way.
+- **Interrupts are scarce.** Only a few slots on the chip have an interrupt line, so plan for a status flag the game checks. Only use `user_interrupt` if OR has agreed your slot has one.
 
 ## Step 3: look at the worked examples
 
