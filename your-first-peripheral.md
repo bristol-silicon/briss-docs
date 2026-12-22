@@ -6,7 +6,7 @@ No experience needed. If you've never written Verilog, that's fine; this page ex
 
 ## What you're building
 
-A coin counter for the game. Its full spec is [Peripheral spec: Coin counter](example-spec.md); read that first if you haven't. Here's the short version.
+A coin counter for the game. Its full spec is [Peripheral spec: Coin counter](example-spec.md); read that first if you haven't (about 5 minutes). Here's the short version.
 
 The CPU talks to it through three **registers**, each at its own **address**:
 
@@ -35,7 +35,7 @@ Think of the peripheral as a box next to the CPU. The CPU can't see inside; it c
 
 You'll see a table ending in **`TESTS=5 PASS=0 FAIL=5`**, plus some red errors mentioning `'z'`. **That's expected.** You haven't built anything yet, so the outputs aren't connected to anything (`z` means "a floating wire"). Your goal is to turn all 5 into PASS.
 
-From now on, to re-run the tests just type `make` (you're already in the `test` folder).
+From now on, to re-run the tests just type `make` (you're already in the `test` folder). It prints a lot; **the table at the bottom is the part that matters**.
 
 ## The file you'll edit
 
@@ -90,9 +90,62 @@ Hardware that **remembers** a value is a `reg` (a register: in silicon, a row of
 - `coins` = the name you chose
 - `;` ends the statement
 
-## Step C: reset to zero
+## Step C: connect the outputs
 
-Hardware does things **on every clock tick**. In Verilog that's an `always` block. Type this under your `reg` line:
+Every output must be connected to something, or the chip has floating wires (the `z` you saw). Connect them now and the tests can start passing as you go.
+
+These are plain wire connections, made with `assign`. They don't need the clock. Type everything in this step **below** your `reg` line.
+
+**1. The answer to a read.** `data_out` should be the coins when the address is 0x00, and 0 for any other address. Verilog has a one-line if/else:
+
+```verilog
+assign something = (condition) ? value_if_true : value_if_false;
+```
+
+You'll need:
+- "equals" is `==`
+- address 0x00 is written `6'h0` (the address is 6 bits wide)
+- `data_out` is **32 bits** but `coins` is only **8**, so pad the top with zeros: `{24'h0, coins}` (the curly brackets join bits together)
+
+**Your turn:** write the `assign` for `data_out`.
+
+<details markdown="1">
+<summary>Show the answer</summary>
+
+```verilog
+    assign data_out = (address == 6'h0) ? {24'h0, coins} : 32'h0;
+```
+
+</details>
+
+**2. The LEDs.** **Your turn:** connect `uo_out` to `coins` with an `assign`. No if/else needed.
+
+<details markdown="1">
+<summary>Show the answer</summary>
+
+```verilog
+    assign uo_out = coins;
+```
+
+</details>
+
+**3. The rest.** Copy these lines as they are:
+
+```verilog
+    assign data_ready     = 1'b1;   // our answer is always ready straight away
+    assign user_interrupt = 1'b0;   // we don't use interrupts
+
+    // Tells the tools we're not using these inputs on purpose
+    wire _unused = &{ui_in, data_read_n, data_in[31:8], 1'b0};
+```
+
+Run `make`. **Still 5 FAIL, and that's right.** But the red errors now say `'x'` instead of `'z'`. `z` meant "not connected". `x` means "connected, but nobody has said what the value is". That's the next step.
+
+> **Why isn't `data_read_n` used?** Because reading our coins doesn't change anything. You'd only need it if reading *does* something, like a random-number peripheral that gives a new number every read.
+
+## Step D: reset to zero
+
+Hardware does things **on every clock tick**. In Verilog that's an `always` block. Type this under your `reg` line, above the `assign`s:
 
 ```verilog
     always @(posedge clk) begin
@@ -108,9 +161,9 @@ Hardware does things **on every clock tick**. In Verilog that's an `always` bloc
 - `8'd0` = an 8-bit number, in decimal, equal to 0
 - Use `<=` inside `always` blocks. It means "update on the clock tick"
 
-Run `make`. Still 5 FAIL, but if you see the test table and no syntax error, your Verilog is valid. ✅
+Run `make`: **2 PASS, 3 FAIL**. ✅ Your first passes! The coins start at 0 (t1). The clear test (t3) passes too, but only by luck: nothing can add coins yet, so the count is always 0.
 
-## Step D: add coins (address 0x04)
+## Step E: add coins (address 0x04)
 
 Now the `always` block also needs to say: **"otherwise, if the CPU is writing to 0x04, add the number it sent."**
 
@@ -122,9 +175,9 @@ First, give "the CPU is writing" a name. Put this line **above** the `always` bl
 
 A `wire` is a name for a signal that's worked out continuously, not stored.
 
-**Your turn:** add an `else if` to the `always` block, between the reset's `end` and the final `end`. You'll need:
+**Your turn:** add an `else if` to the `always` block you already have (don't start a second one). The reset's `end` turns into `end else if`. You'll need:
 - "and" is `&&`; "equals" is `==`
-- address 0x04 is written `6'h4` (the address is 6 bits wide)
+- address 0x04 is written `6'h4`
 - the CPU's number is `data_in[7:0]` (just the bottom 8 bits)
 
 ```verilog
@@ -135,6 +188,8 @@ A `wire` is a name for a signal that's worked out continuously, not stored.
 
 <details markdown="1">
 <summary>Show the answer</summary>
+
+This is the whole `always` block. **Replace** yours with it, don't add it underneath.
 
 ```verilog
     always @(posedge clk) begin
@@ -148,9 +203,11 @@ A `wire` is a name for a signal that's worked out continuously, not stored.
 
 </details>
 
-## Step E: clear (address 0x08)
+Run `make`: **4 PASS, 1 FAIL**. Now t3 fails with `assert 42 == 0`: the test added 42 coins, cleared them, and they were still there. That's the last piece.
 
-**Your turn:** add one more `else if`: "if writing **and** the address is 0x08, coins becomes 0". It's the same shape as Step D.
+## Step F: clear (address 0x08)
+
+**Your turn:** add one more `else if`: "if writing **and** the address is 0x08, coins becomes 0". It's the same shape as Step E.
 
 Common mistakes:
 - Using `6'h0` instead of `6'h8`. 0x00 is COINS, the one the CPU *reads*.
@@ -159,7 +216,14 @@ Common mistakes:
 <details markdown="1">
 <summary>Show the answer</summary>
 
+Again, this is the whole `always` block:
+
 ```verilog
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            coins <= 8'd0;
+        end else if (writing && address == 6'h4) begin
+            coins <= coins + data_in[7:0];
         end else if (writing && address == 6'h8) begin
             coins <= 8'd0;
         end
@@ -168,56 +232,13 @@ Common mistakes:
 
 </details>
 
-## Step F: let the CPU read the coins
-
-Reading doesn't change anything, so it doesn't need the clock. `data_out` just always shows the right value for the current address. That's a plain wire connection, made with `assign`. Put it below the `always` block.
-
-Verilog has a one-line if/else:
-```verilog
-assign something = (condition) ? value_if_true : value_if_false;
-```
-
-One catch: `data_out` is **32 bits** but `coins` is only **8**. Pad the top with zeros: `{24'h0, coins}` (the curly brackets join bits together).
-
-**Your turn:** write `data_out`: coins when the address is 0x00, otherwise 0. Then add this line as it is:
-
-```verilog
-    assign data_ready = 1'b1;
-```
-
-<details markdown="1">
-<summary>Show the answer</summary>
-
-```verilog
-    assign data_out   = (address == 6'h0) ? {24'h0, coins} : 32'h0;
-    assign data_ready = 1'b1;
-```
-
-</details>
-
-> **Why isn't `data_read_n` used?** Because reading our coins doesn't change anything. You'd only need it if reading *does* something, like a random-number peripheral that gives a new number every read.
-
-## Step G: the last outputs
-
-Every output must be connected to something, or the chip has floating wires.
-
-1. **LEDs.** Your turn: connect `uo_out` to `coins` with an `assign`.
-2. **No interrupts.** Copy this line:
-   ```verilog
-       assign user_interrupt = 1'b0;
-   ```
-3. **Unused inputs.** This tells the tools you're deliberately not using them, so they don't give warnings:
-   ```verilog
-       wire _unused = &{ui_in, data_read_n, data_in[31:8], 1'b0};
-   ```
-
 Run `make`. You're aiming for:
 
 ```
 ** TESTS=5 PASS=5 FAIL=0 SKIP=0 **
 ```
 
-🎉 **You've designed working chip hardware and proved it with tests.**
+🎉 **You've designed working chip hardware and proved it with tests.** Take a screenshot and send it to your team's chat.
 
 <details markdown="1">
 <summary>Show the complete answer</summary>
@@ -237,8 +258,8 @@ Run `make`. You're aiming for:
     end
 
     assign data_out       = (address == 6'h0) ? {24'h0, coins} : 32'h0;
-    assign data_ready     = 1'b1;
     assign uo_out         = coins;
+    assign data_ready     = 1'b1;
     assign user_interrupt = 1'b0;
 
     wire _unused = &{ui_in, data_read_n, data_in[31:8], 1'b0};
@@ -246,19 +267,53 @@ Run `make`. You're aiming for:
 
 </details>
 
+## Save your work and stop
+
+Do this when you finish, **or whenever you take a break**. You can carry on another day.
+
+1. In the terminal, copy and paste:
+   ```bash
+   git commit -am "Coin counter" && git push
+   ```
+   This saves your work to your own repo on GitHub. If some tests still fail, GitHub shows a red ✗ and may email you. That's fine.
+2. Stop the Codespace so it doesn't use up your free hours: click **Codespaces** in the bottom-left corner → **Stop Current Codespace**.
+3. To carry on later: your repo → **Code → Codespaces** → click the one you already have. Don't create a new one. If `make` says `No rule to make target`, type `cd test` first.
+
 ## Bonus: break it on purpose
 
-Change `coins + data_in[7:0]` to `coins - data_in[7:0]` and run `make`. Test **t2** fails and shows you the value it got instead of the one it expected. That's how you'll debug for real. Change it back afterwards.
+Change `coins + data_in[7:0]` to `coins - data_in[7:0]` and run `make`. Three tests fail: t2, t4 and t5. Look at t2: `assert 251 == 5` means your design gave 251 when the test expected 5. (0 − 5 wraps round backwards to 251.) That's how you'll debug for real. Change it back afterwards.
 
 Then open `test/test.py` and read the tests. Each one reads like a sentence: t2 says "write 5 to ADD, check COINS reads 5; write 3 more, check it reads 8". Writing tests like these is half of every team's job.
 
+## Challenge: no answer given (optional)
+
+The game team has changed its mind. When a player has 255 coins and picks up another, going back to 0 feels unfair. **The count should stop at 255 instead of wrapping round.**
+
+Save your work first (above), so you can always get back to a working version. Then:
+
+1. **Change the test first.** Edit t5 in `test/test.py` so it checks the new rule: 250 + 10 should give 255. Run `make` and check that t5 **fails**. If it passes before you've built anything, the test isn't checking what you think.
+2. **Change your design** until all 5 pass.
+3. **Add a test of your own**, t6: exactly 250 + 5 should give 255, and clearing after that should still give 0. Copy the shape of the other tests.
+
+Hint: how can you tell that the total *would* go past 255, before you store it?
+
+There's more than one right way to do it. Post yours in your team's chat and compare, or bring it to the next session.
+
 ## If something goes wrong
+
+**Only look at the first error.** One missing `end` or `;` can set off 20 more errors, often in `tt_wrapper.v`, a file you've never touched. Don't open it. Scroll up to the first line that mentions `peripheral.v`, fix that, and run `make` again.
+
+The number after the file name is the line: `peripheral.v:67: syntax error` means line 67. The mistake is often on the line **before** it.
 
 | What you see | What it means |
 |---|---|
 | `syntax error` with a line number | A typo near that line: often a missing `;`, `end` or bracket |
-| `Unknown module type` or `unable to bind wire` | A name is spelt differently in two places |
-| `Unresolvable bit … 'z'` | An output isn't connected yet (have you done Step F and G?) |
+| Lots of errors in `tt_wrapper.v` | Almost always a missing `end` in **your** file, `peripheral.v` |
+| `Malformed conditional expression` | You've used `=` where you need `==` |
+| `Unknown module type` or `Unable to bind wire` | A name is spelt differently in two places |
+| `Unresolvable bit … 'z'` | An output isn't connected yet (Step C) |
+| `Unresolvable bit … 'x'` | A register has never been given a value (Step D, reset) |
+| t3 fails but everything looks right | Check you have only **one** `always` block, and that clear uses `6'h8` |
 | A test **FAIL** with `assert X == Y` | Your design gave **X**, the test expected **Y**. Find which rule that test checks |
 
 ## What's next

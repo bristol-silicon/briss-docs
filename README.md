@@ -9,7 +9,7 @@ Everything about the **Bristol Silicon Society** chip in one place: a RISC-V (Ti
 ## New here? Read these in order
 
 1. [start-here.md](start-here.md): what we're building and how it fits together
-2. [setup.md](setup.md): get the tools working (one click with Codespaces)
+2. [setup.md](setup.md): get the tools working for your team's repo (skip this until group work starts; the coin counter has its own setup)
 3. [how-peripherals-work.md](how-peripherals-work.md): registers, addresses and the bus, in plain English
 4. [example-spec.md](example-spec.md): the coin counter's spec, a small worked example
 5. [your-first-peripheral.md](your-first-peripheral.md): **build the coin counter yourself** (2–3 hours)

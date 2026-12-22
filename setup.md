@@ -2,6 +2,8 @@
 
 You need three things: **Git**, **Python with cocotb**, and **Icarus Verilog** (the simulator). There are two ways to get them.
 
+> **Doing the coin counter first?** Skip this page and go straight to [your first peripheral](your-first-peripheral.md). It has its own setup steps, in your browser. Come back here when you start on your team's repo.
+
 ## Option A: in your browser, nothing to install (recommended)
 
 GitHub **Codespaces** gives you VS Code in your browser with everything already installed. It works on any laptop, including Windows, Mac and Chromebooks.

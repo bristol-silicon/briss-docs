@@ -67,8 +67,8 @@ while (1) {
 
 | Version | Done when | Target |
 |---|---|---|
-| v0.1 | `COINS` reads 0 and `uo_out` is wired up; T1 passes | (practice: step F) |
-| v1.0 | Adding, clearing and wrapping work; T1–T5 pass | (practice: step G) |
+| v0.1 | `COINS` reads 0 and `uo_out` is wired up; T1 passes | (practice: step D) |
+| v1.0 | Adding, clearing and wrapping work; T1–T5 pass | (practice: step F) |
 
 ## 8. Open questions
 

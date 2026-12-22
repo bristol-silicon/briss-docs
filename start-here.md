@@ -61,10 +61,10 @@ SPEC.md  →  Verilog  →  tests  →  FPGA  →  chip layout (GDS)  →  real 
 
 ## Your first three steps
 
-1. **Get set up:** follow [setup.md](setup.md). The easiest way is one click in your browser.
-2. **Learn the idea, then build something small:** read [how-peripherals-work.md](how-peripherals-work.md) and the [coin counter spec](example-spec.md), then follow [your-first-peripheral.md](your-first-peripheral.md) to build it and make its 5 tests pass.
+1. **Learn the idea** (about 15 minutes): read [how-peripherals-work.md](how-peripherals-work.md) and the [coin counter spec](example-spec.md).
+2. **Build something small** (2–3 hours): follow [your-first-peripheral.md](your-first-peripheral.md) to build the coin counter and make its 5 tests pass. It runs in your browser and covers its own setup. All you need is a free GitHub account.
 3. **See a real peripheral:** read [example-walkthrough.md](example-walkthrough.md), which goes through the example peripheral line by line.
 
-Then open your team's repo, read its `SPEC.md`, and help write it ([writing-your-spec.md](writing-your-spec.md)). When you're ready to send your work in, read [git-guide.md](git-guide.md) and [your-first-pr.md](your-first-pr.md).
+When group work starts, follow [setup.md](setup.md) to open your team's repo, read its `SPEC.md`, and help write it ([writing-your-spec.md](writing-your-spec.md)). When you're ready to send your work in, read [git-guide.md](git-guide.md) and [your-first-pr.md](your-first-pr.md).
 
 Stuck on a word? See the [glossary](glossary.md).
