@@ -23,7 +23,7 @@ Three more rules:
 
 Think of the peripheral as a box next to the CPU. The CPU can't see inside; it can only read and write those numbered slots.
 
-## Set up (5–10 minutes)
+## Step A: set up (5–10 minutes)
 
 1. Go to [**bristol-silicon/first-peripheral**](https://github.com/bristol-silicon/first-peripheral) and click **Use this template → Create a new repository**. Put it under **your own account**. It's your copy, so you can't break anything.
 2. In your new repo: **Code → Codespaces → Create codespace on main**. Pick the **4-core** machine if asked. The first start takes 5–10 minutes.
@@ -33,9 +33,31 @@ Think of the peripheral as a box next to the CPU. The CPU can't see inside; it c
    cd test && make
    ```
 
+**What did that line do?** The terminal lets you control the computer by typing commands instead of clicking.
+
+| Part | What it does |
+|---|---|
+| `cd test` | "Change directory": go into the folder called `test`, like double-clicking it |
+| `&&` | "And if that worked, then do…" |
+| `make` | Runs the steps listed in a file called `Makefile`. Ours builds your Verilog in a simulator, then runs the tests on it |
+
 You'll see a table ending in **`TESTS=5 PASS=0 FAIL=5`**, plus some red errors mentioning `'z'`. **That's expected.** You haven't built anything yet, so the outputs aren't connected to anything (`z` means "a floating wire"). Your goal is to turn all 5 into PASS.
 
 From now on, to re-run the tests just type `make` (you're already in the `test` folder). It prints a lot; **the table at the bottom is the part that matters**.
+
+### See what you're aiming for
+
+Before you write anything, open **`test/test.py`** and have a look. It's written in Python, and you don't need to understand every word. Each test pretends to be the CPU and checks one rule:
+
+| Test | What it does | What it expects |
+|---|---|---|
+| t1 | Resets, then reads COINS | 0 |
+| t2 | Adds 5, reads COINS, adds 3, reads it again | 5, then 8 |
+| t3 | Adds 42, clears, reads COINS | 0 |
+| t4 | Adds a number, looks at the LED pins | The same number |
+| t5 | Adds 250, then 10 | 4 (it wrapped round) |
+
+In the code, `write_byte_reg(ADD, 5)` means "the CPU writes 5 to ADD", and `assert … == 5` means "this must be 5, or the test fails".
 
 ## The file you'll edit
 
@@ -80,10 +102,14 @@ Four things that catch VHDL people out:
 
 ## Step B: somewhere to store the coins
 
-Hardware that **remembers** a value is a `reg` (a register: in silicon, a row of flip-flops). Type this in the gap:
+> **Spaces don't matter in Verilog.** Code you paste may not line up with the lines around it. It still works: press Tab or Shift+Tab to tidy it up.
+
+Hardware that **remembers** a value is a `reg` (a register: in silicon, a row of flip-flops).
+
+In `src/peripheral.v`, scroll down past the `);` line and the comment block that lists the steps. Type this on the empty lines there, just **above** `endmodule`:
 
 ```verilog
-    reg [7:0] coins;
+reg [7:0] coins;
 ```
 
 - `[7:0]` = 8 bits, numbered 7 down to 0, so it holds 0–255
@@ -96,47 +122,43 @@ Every output must be connected to something, or the chip has floating wires (the
 
 These are plain wire connections, made with `assign`. They don't need the clock. Type everything in this step **below** your `reg` line.
 
-**1. The answer to a read.** `data_out` should be the coins when the address is 0x00, and 0 for any other address. Verilog has a one-line if/else:
+**1. The answer to a read (we'll do this one together).** `data_out` should be the coins when the address is 0x00, and 0 for any other address. Type this:
 
 ```verilog
-assign something = (condition) ? value_if_true : value_if_false;
+assign data_out = (address == 6'h0) ? {24'h0, coins} : 32'h0;
 ```
 
-You'll need:
-- "equals" is `==`
-- address 0x00 is written `6'h0` (the address is 6 bits wide)
-- `data_out` is **32 bits** but `coins` is only **8**, so pad the top with zeros: `{24'h0, coins}` (the curly brackets join bits together)
+It's a one-line if/else. Piece by piece:
 
-**Your turn:** write the `assign` for `data_out`.
+| Piece | What it means |
+|---|---|
+| `assign data_out =` | "Always keep `data_out` connected to…" |
+| `(address == 6'h0)` | Is the address 0x00? `==` means "equals"; `6'h0` is a 6-bit number, in hex, equal to 0 |
+| `?` … `:` … | If yes, use the first thing. If no, use the second |
+| `{24'h0, coins}` | The coins with 24 zeros in front. `data_out` is **32 bits** and `coins` is only **8**, so we pad it. Curly brackets join bits together |
+| `32'h0` | 32 bits of zero |
+
+**2. Your turn: the other three outputs.** Write one `assign` for each. They're simpler than the first, with no if/else:
+
+- `uo_out` (the LEDs) should always show `coins`.
+- `data_ready` should always be 1, because our answer is always ready straight away. A single bit equal to 1 is written `1'b1`.
+- `user_interrupt` should always be 0, because we don't use interrupts.
 
 <details markdown="1">
 <summary>Show the answer</summary>
 
 ```verilog
-    assign data_out = (address == 6'h0) ? {24'h0, coins} : 32'h0;
+assign uo_out         = coins;
+assign data_ready     = 1'b1;
+assign user_interrupt = 1'b0;
 ```
 
 </details>
 
-**2. The LEDs.** **Your turn:** connect `uo_out` to `coins` with an `assign`. No if/else needed.
-
-<details markdown="1">
-<summary>Show the answer</summary>
+**3. One line to copy.** This tells the tools we're leaving some inputs unused on purpose. You don't need to understand it:
 
 ```verilog
-    assign uo_out = coins;
-```
-
-</details>
-
-**3. The rest.** Copy these lines as they are:
-
-```verilog
-    assign data_ready     = 1'b1;   // our answer is always ready straight away
-    assign user_interrupt = 1'b0;   // we don't use interrupts
-
-    // Tells the tools we're not using these inputs on purpose
-    wire _unused = &{ui_in, data_read_n, data_in[31:8], 1'b0};
+wire _unused = &{ui_in, data_read_n, data_in[31:8], 1'b0};
 ```
 
 Run `make`. **Still 5 FAIL, and that's right.** But the red errors now say `'x'` instead of `'z'`. `z` meant "not connected". `x` means "connected, but nobody has said what the value is". That's the next step.
@@ -145,21 +167,41 @@ Run `make`. **Still 5 FAIL, and that's right.** But the red errors now say `'x'`
 
 ## Step D: reset to zero
 
-Hardware does things **on every clock tick**. In Verilog that's an `always` block. Type this under your `reg` line, above the `assign`s:
+Hardware does things **on every clock tick**. In Verilog that's an `always` block, and nearly everything you design will have one, so it's worth writing this yourself.
 
-```verilog
-    always @(posedge clk) begin
-        if (!rst_n) begin
-            coins <= 8'd0;
-        end
-    end
-```
+In words, you want: **"every time the clock ticks: if reset is on, coins becomes 0."**
+
+The building blocks:
 
 - `always @(posedge clk)` = "every time the clock rises from 0 to 1"
+- `if ( … )` = the same as in other languages
+- `!rst_n` = "reset is on". `rst_n` is 0 during reset, and `!` means "not"
 - `begin` … `end` group lines together, like `{ }` in other languages. **Every `begin` needs its own `end`.**
-- `!rst_n` = "reset is active" (`!` means not)
+- `<=` = "takes this new value on the clock tick". Use it, not `=`, inside `always` blocks
 - `8'd0` = an 8-bit number, in decimal, equal to 0
-- Use `<=` inside `always` blocks. It means "update on the clock tick"
+
+**Your turn:** type this under your `reg` line, above the `assign`s, and fill in the three gaps:
+
+```verilog
+always @(posedge ___) begin
+    if ( ___ ) begin
+        coins <= ___;
+    end
+end
+```
+
+<details markdown="1">
+<summary>Show the answer</summary>
+
+```verilog
+always @(posedge clk) begin
+    if (!rst_n) begin
+        coins <= 8'd0;
+    end
+end
+```
+
+</details>
 
 Run `make`: **2 PASS, 3 FAIL**. ✅ Your first passes! The coins start at 0 (t1). The clear test (t3) passes too, but only by luck: nothing can add coins yet, so the count is always 0.
 
@@ -170,7 +212,7 @@ Now the `always` block also needs to say: **"otherwise, if the CPU is writing to
 First, give "the CPU is writing" a name. Put this line **above** the `always` block:
 
 ```verilog
-    wire writing = (data_write_n != 2'b11);
+wire writing = (data_write_n != 2'b11);
 ```
 
 A `wire` is a name for a signal that's worked out continuously, not stored.
@@ -181,9 +223,9 @@ A `wire` is a name for a signal that's worked out continuously, not stored.
 - the CPU's number is `data_in[7:0]` (just the bottom 8 bits)
 
 ```verilog
-        end else if ( ___ && ___ ) begin
-            ___
-        end
+end else if ( ___ && ___ ) begin
+    ___
+end
 ```
 
 <details markdown="1">
@@ -192,13 +234,13 @@ A `wire` is a name for a signal that's worked out continuously, not stored.
 This is the whole `always` block. **Replace** yours with it, don't add it underneath.
 
 ```verilog
-    always @(posedge clk) begin
-        if (!rst_n) begin
-            coins <= 8'd0;
-        end else if (writing && address == 6'h4) begin
-            coins <= coins + data_in[7:0];
-        end
+always @(posedge clk) begin
+    if (!rst_n) begin
+        coins <= 8'd0;
+    end else if (writing && address == 6'h4) begin
+        coins <= coins + data_in[7:0];
     end
+end
 ```
 
 </details>
@@ -219,15 +261,15 @@ Common mistakes:
 Again, this is the whole `always` block:
 
 ```verilog
-    always @(posedge clk) begin
-        if (!rst_n) begin
-            coins <= 8'd0;
-        end else if (writing && address == 6'h4) begin
-            coins <= coins + data_in[7:0];
-        end else if (writing && address == 6'h8) begin
-            coins <= 8'd0;
-        end
+always @(posedge clk) begin
+    if (!rst_n) begin
+        coins <= 8'd0;
+    end else if (writing && address == 6'h4) begin
+        coins <= coins + data_in[7:0];
+    end else if (writing && address == 6'h8) begin
+        coins <= 8'd0;
     end
+end
 ```
 
 </details>
@@ -244,25 +286,25 @@ Run `make`. You're aiming for:
 <summary>Show the complete answer</summary>
 
 ```verilog
-    reg [7:0] coins;
-    wire writing = (data_write_n != 2'b11);
+reg [7:0] coins;
+wire writing = (data_write_n != 2'b11);
 
-    always @(posedge clk) begin
-        if (!rst_n) begin
-            coins <= 8'd0;
-        end else if (writing && address == 6'h4) begin
-            coins <= coins + data_in[7:0];
-        end else if (writing && address == 6'h8) begin
-            coins <= 8'd0;
-        end
+always @(posedge clk) begin
+    if (!rst_n) begin
+        coins <= 8'd0;
+    end else if (writing && address == 6'h4) begin
+        coins <= coins + data_in[7:0];
+    end else if (writing && address == 6'h8) begin
+        coins <= 8'd0;
     end
+end
 
-    assign data_out       = (address == 6'h0) ? {24'h0, coins} : 32'h0;
-    assign uo_out         = coins;
-    assign data_ready     = 1'b1;
-    assign user_interrupt = 1'b0;
+assign data_out       = (address == 6'h0) ? {24'h0, coins} : 32'h0;
+assign uo_out         = coins;
+assign data_ready     = 1'b1;
+assign user_interrupt = 1'b0;
 
-    wire _unused = &{ui_in, data_read_n, data_in[31:8], 1'b0};
+wire _unused = &{ui_in, data_read_n, data_in[31:8], 1'b0};
 ```
 
 </details>
@@ -275,7 +317,10 @@ Do this when you finish, **or whenever you take a break**. You can carry on anot
    ```bash
    git commit -am "Coin counter" && git push
    ```
-   This saves your work to your own repo on GitHub. If some tests still fail, GitHub shows a red ✗ and may email you. That's fine.
+   - `git commit` saves a snapshot of your files, with a message saying what you did. At this point it's only on the Codespace.
+   - `git push` uploads your snapshots to your repo on GitHub, so they're safe even if the Codespace is deleted.
+
+   You'll use both every week. [Git in 10 minutes](git-guide.md) explains the rest. If some tests still fail, GitHub shows a red ✗ and may email you. That's fine.
 2. Stop the Codespace so it doesn't use up your free hours: click **Codespaces** in the bottom-left corner → **Stop Current Codespace**.
 3. To carry on later: your repo → **Code → Codespaces** → click the one you already have. Don't create a new one. If `make` says `No rule to make target`, type `cd test` first.
 
@@ -283,7 +328,7 @@ Do this when you finish, **or whenever you take a break**. You can carry on anot
 
 Change `coins + data_in[7:0]` to `coins - data_in[7:0]` and run `make`. Three tests fail: t2, t4 and t5. Look at t2: `assert 251 == 5` means your design gave 251 when the test expected 5. (0 − 5 wraps round backwards to 251.) That's how you'll debug for real. Change it back afterwards.
 
-Then open `test/test.py` and read the tests. Each one reads like a sentence: t2 says "write 5 to ADD, check COINS reads 5; write 3 more, check it reads 8". Writing tests like these is half of every team's job.
+Then look at `test/test.py` again. It should make a lot more sense now. Writing tests like these is half of every team's job.
 
 ## Challenge: no answer given (optional)
 

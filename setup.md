@@ -39,13 +39,13 @@ Use **WSL** (a Linux terminal built into Windows):
 2. Open the **Ubuntu** app and run:
    ```bash
    sudo apt update
-   sudo apt install -y git iverilog python3 python3-pip python3-venv
+   sudo apt install -y git build-essential iverilog python3 python3-dev python3-pip python3-venv
    ```
 
 ### Linux (Ubuntu/Debian)
 ```bash
 sudo apt update
-sudo apt install -y git iverilog python3 python3-pip python3-venv
+sudo apt install -y git build-essential iverilog python3 python3-dev python3-pip python3-venv
 ```
 
 ### Then, on all systems
