@@ -2,7 +2,7 @@
 
 In about 2–3 hours (best done at a workshop, with someone to ask) you'll design a small piece of real chip hardware in Verilog, then prove it works with automated tests. It's the same loop every team uses for the real chip: **write the Verilog → `make` → PASS or FAIL → fix → repeat**.
 
-No experience needed. If you've never written Verilog, that's fine; this page explains every line.
+You don't need any experience. If you've never written Verilog, that's fine; this page explains every line. To get the best out of this tutorial, type everything out yourself rather than copying things and make an effort to reason about what we're doing. Refrain from using AI as this is still early days and can effect your learning. If you're stuck, ask your group leader to help or message Jedd. Good luck!
 
 ## What you're building
 
@@ -104,7 +104,7 @@ Four things that catch VHDL people out:
 
 > **Spaces don't matter in Verilog.** Code you paste may not line up with the lines around it. It still works: press Tab or Shift+Tab to tidy it up.
 
-Hardware that **remembers** a value is a `reg` (a register: in silicon, a row of flip-flops).
+A **register** is hardware that *stores* and *remembers* a value. In Verilog, we declare a register using the `reg` keyword. In actual silicon, a register would just be a row of flip-flops.
 
 In `src/peripheral.v`, scroll down past the `);` line and the comment block that lists the steps. Type this on the empty lines there, just **above** `endmodule`:
 
@@ -112,7 +112,7 @@ In `src/peripheral.v`, scroll down past the `);` line and the comment block that
 reg [7:0] coins;
 ```
 
-- `[7:0]` = 8 bits, numbered 7 down to 0, so it holds 0–255
+- `[7:0]` = 8 bits i.e. 8 flip-flops, numbered 7 down to 0, so it holds values 0–255
 - `coins` = the name you chose
 - `;` ends the statement
 
@@ -120,29 +120,45 @@ reg [7:0] coins;
 
 Every output must be connected to something, or the chip has floating wires (the `z` you saw). Connect them now and the tests can start passing as you go.
 
-These are plain wire connections, made with `assign`. They don't need the clock. Type everything in this step **below** your `reg` line.
+These connections are made using the `assign` keyword. It is a plain wire connection. They don't store anything and don't need the clock (which we'll talk about in the next step). Type everything in this step **below** your `reg` line.
 
-**1. The answer to a read (we'll do this one together).** `data_out` should be the coins when the address is 0x00, and 0 for any other address. Type this:
+**1. Connect `data_out` (we'll do this one together).** Let's write our first `assign`. If you look at the spec, it says that `data_out` reads from `coins` if the address is 0, otherwise it's 0. In Verilog, that would look like:
 
 ```verilog
 assign data_out = (address == 6'h0) ? {24'h0, coins} : 32'h0;
 ```
 
-It's a one-line if/else. Piece by piece:
+That looks like a lot. Let's break it down step by step. First, the `assign data_out =`. `data_out` already exists (it's one of the outputs in the plug), so this is just saying "here's what `data_out` is connected to".
 
-| Piece | What it means |
-|---|---|
-| `assign data_out =` | "Always keep `data_out` connected to…" |
-| `(address == 6'h0)` | Is the address 0x00? `==` means "equals"; `6'h0` is a 6-bit number, in hex, equal to 0 |
-| `?` … `:` … | If yes, use the first thing. If no, use the second |
-| `{24'h0, coins}` | The coins with 24 zeros in front. `data_out` is **32 bits** and `coins` is only **8**, so we pad it. Curly brackets join bits together |
-| `32'h0` | 32 bits of zero |
+The actual assignment is a bit weird. The `?` and `:` signify a ternary operator, a simplistic way of saying "if a condition is true, do this, otherwise, do this". You'll see this syntax appear a lot, and while weird, you'll quickly find yourself using it. The structure for the ternary operator is this:
 
-**2. Your turn: the other three outputs.** Write one `assign` for each. They're simpler than the first, with no if/else:
+```
+(condition) ? (value if condition is true) : (value if condition is false)
+```
 
-- `uo_out` (the LEDs) should always show `coins`.
-- `data_ready` should always be 1, because our answer is always ready straight away. A single bit equal to 1 is written `1'b1`.
-- `user_interrupt` should always be 0, because we don't use interrupts.
+See if you can decipher what the Verilog above says now. The condition is whether `address` is equal to `6'h0`. That's just how Verilog writes numbers: `6` is how many bits wide it is, `h` means it's in hex, and `0` is the actual value. We use 6 bits because `address` is 6 bits wide. Also notice the `==`. Two equals signs *compare* two things, while a single `=` *connects* them.
+
+If the condition is true, `data_out` gets `{24'h0, coins}`. This one looks the strangest, but it's solving a simple problem: `data_out` is **32 bits** wide and `coins` is only **8**. The curly brackets join bits together, so we're sticking 24 zeros in front of our 8 bits of coins. 24 + 8 = 32, so now it fits.
+
+If the condition is false, `data_out` gets `32'h0`, which is just 32 bits of zero.
+
+Put it all together and it says: "if the CPU is asking for address 0, give it the coins, otherwise, give it 0". Type it in, and let's move on to the rest of the outputs.
+
+**2. Connect the other three outputs (your turn).** Now that you've written one `assign`, the rest are a lot simpler. There's no ternary operator this time, because these outputs don't depend on a condition. The structure is just this:
+
+```
+assign (output) = (what it's connected to);
+```
+
+Here's what each output needs to do:
+
+- **`uo_out`** is the 8 output pins, which is where our LEDs are. The spec says they always show the count, so connect it to `coins`. Both are 8 bits wide, so we don't need to add any zeros this time.
+- **`data_ready`** is how we tell the CPU "your answer is ready". Some peripherals need a few clock ticks to work out their answer, but ours is just sitting there in `coins`. That means we're always ready, so this should always be 1.
+- **`user_interrupt`** is how a peripheral gets the CPU's attention without being asked. Our coin counter never needs to do that, so this should always be 0.
+
+For the last two, you'll need to write a single bit. It's the same number format as before, except `b` means it's in binary: `1'b1` is one bit equal to 1. See if you can work out how to write a single bit equal to 0.
+
+Try writing all three yourself before you check the answer. Don't forget the `;` at the end of each line!
 
 <details markdown="1">
 <summary>Show the answer</summary>
@@ -152,6 +168,8 @@ assign uo_out         = coins;
 assign data_ready     = 1'b1;
 assign user_interrupt = 1'b0;
 ```
+
+The extra spaces are just there to line up the `=` signs. They don't change anything.
 
 </details>
 
@@ -167,20 +185,30 @@ Run `make`. **Still 5 FAIL, and that's right.** But the red errors now say `'x'`
 
 ## Step D: reset to zero
 
-Hardware does things **on every clock tick**. In Verilog that's an `always` block, and nearly everything you design will have one, so it's worth writing this yourself.
+Now let's talk about the clock. The **clock** is a signal that constantly flips between 0 and 1, and registers use it to know when to update. Our `assign`s didn't need it because they don't store anything, but `coins` is a register, so it does.
 
-In words, you want: **"every time the clock ticks: if reset is on, coins becomes 0."**
+Right now, `coins` has never been given a value, which is why the tests say `'x'`. When a chip turns on, its flip-flops could hold anything. That's what **reset** is for: it puts everything into a known state before we start. In words, we want: **"every time the clock ticks, if reset is on, coins becomes 0."**
 
-The building blocks:
+To do something on every clock tick, Verilog uses an `always` block. Nearly everything you design will have one, so it's worth getting comfortable with it. The structure looks like this:
 
-- `always @(posedge clk)` = "every time the clock rises from 0 to 1"
-- `if ( … )` = the same as in other languages
-- `!rst_n` = "reset is on". `rst_n` is 0 during reset, and `!` means "not"
-- `begin` … `end` group lines together, like `{ }` in other languages. **Every `begin` needs its own `end`.**
-- `<=` = "takes this new value on the clock tick". Use it, not `=`, inside `always` blocks
-- `8'd0` = an 8-bit number, in decimal, equal to 0
+```
+always @(posedge (clock signal)) begin
+    if (condition) begin
+        (register) <= (new value);
+    end
+end
+```
 
-**Your turn:** type this under your `reg` line, above the `assign`s, and fill in the three gaps:
+Let's break it down step by step. First, the `always @(posedge ...)`. `posedge` is short for "positive edge", the moment the clock rises from 0 to 1. So this is just saying "every time the clock rises, do this".
+
+The `if (condition)` means "if the condition is true, then do this". If it's false, the lines inside get skipped, and the register just keeps the value it already had.
+
+The `begin` and `end` specify where the instructions start and stop. There are two pairs here: the outer pair is for everything that happens on a clock tick, and the inner pair is for everything that happens if the condition is true. **Every `begin` needs its own `end`**, and forgetting one is a very easy mistake to make.
+
+The `<=` is a bit weird. While it looks like "less than or equal to", it instead means, "takes this new value on the clock tick". Read it like it's an arrow (although on some editors, if you have a funky font it will render more like a less than or equal to). 
+Inside an `always @(posedge ...)` block, use `<=` instead of `=`.
+
+**Your turn.** Type this under your `reg` line, above the `assign`s, and fill in the three gaps:
 
 ```verilog
 always @(posedge ___) begin
@@ -189,6 +217,12 @@ always @(posedge ___) begin
     end
 end
 ```
+
+Here are some hints for each gap:
+
+- **The clock:** its name is in the table of signals near the top of this page.
+- **The condition:** we want "reset is on". Our reset signal is `rst_n`, and the `_n` means it's active low, so it's **0** when reset is on. In Verilog, `!` means "not".
+- **The new value:** we want 0, and `coins` is 8 bits wide. You've seen `h` for hex and `b` for binary. You can also use `d` for decimal, so an 8-bit 5 would be `8'd5`.
 
 <details markdown="1">
 <summary>Show the answer</summary>
@@ -201,32 +235,53 @@ always @(posedge clk) begin
 end
 ```
 
+Read it out loud and it's the same sentence we started with: "every time the clock ticks, if reset is on, coins becomes 0".
+
 </details>
 
-Run `make`: **2 PASS, 3 FAIL**. ✅ Your first passes! The coins start at 0 (t1). The clear test (t3) passes too, but only by luck: nothing can add coins yet, so the count is always 0.
+Run `make`: **2 PASS, 3 FAIL**. Your first two tests pass! The coins start at 0 (t1). The clear test (t3) passes too, but only by luck: nothing can add coins yet, so the count is always 0.
 
 ## Step E: add coins (address 0x04)
 
-Now the `always` block also needs to say: **"otherwise, if the CPU is writing to 0x04, add the number it sent."**
+Our coin counter starts at 0, but it can't count anything yet. Let's fix that. In words, the `always` block also needs to say: **"otherwise, if the CPU is writing to address 0x04, add the number it sent."**
 
-First, give "the CPU is writing" a name. Put this line **above** the `always` block:
+**1. Work out when the CPU is writing (we'll do this one together).** The signal that tells us this is `data_write_n`. If you look at the table of signals near the top of this page, `2'b11` means the CPU is *not* writing, and anything else means it is. Type this **above** your `always` block:
 
 ```verilog
 wire writing = (data_write_n != 2'b11);
 ```
 
-A `wire` is a name for a signal that's worked out continuously, not stored.
+Let's break it down. A **wire** is a connection with a name. Unlike a `reg`, it doesn't store anything, it just always carries whatever it's connected to. The `!=` means "not equal to", so it's the opposite of `==`. Put together, it says: "`writing` is 1 when `data_write_n` is anything other than `2'b11`, otherwise it's 0".
 
-**Your turn:** add an `else if` to the `always` block you already have (don't start a second one). The reset's `end` turns into `end else if`. You'll need:
-- "and" is `&&`; "equals" is `==`
-- address 0x04 is written `6'h4`
-- the CPU's number is `data_in[7:0]` (just the bottom 8 bits)
+We didn't *have* to make this wire, but `writing` is a lot easier to read than `data_write_n != 2'b11`, and we'll need it again in Step F.
+
+**2. Add the coins (your turn).** We already have an `if` that checks for reset. To check for something else when reset is off, we use `else if`. The structure looks like this:
+
+```
+if (first condition) begin
+    (do this if the first condition is true)
+end else if (second condition) begin
+    (do this if the first is false and the second is true)
+end
+```
+
+The conditions are checked from top to bottom, and only the first true one happens. Reset is at the top, so it always wins.
+
+Add an `else if` to the `always` block you already have (don't start a second one, or see what happens if you do). The `end` that closes your reset `if` turns into the `end else if` line below. Fill in the three gaps:
 
 ```verilog
 end else if ( ___ && ___ ) begin
-    ___
+    coins <= ___;
 end
 ```
+
+The `&&` means "and", so both conditions have to be true. Here are some hints for each gap:
+
+- **The first condition:** is the CPU writing? You've just made a wire for this.
+- **The second condition:** is the address 0x04? You did something very similar for `data_out` in Step C, but there the address was 0.
+- **The new value:** we want the coins we already have, plus the number the CPU sent. That number is in `data_in`, which is 32 bits wide, but we only want the bottom 8 bits. To pick those out, write `data_in[7:0]`.
+
+It might look strange to have `coins` on both sides of the `<=`. Remember the arrow: the right side is worked out first using the *old* value of `coins`, then the answer goes into `coins` on the clock tick.
 
 <details markdown="1">
 <summary>Show the answer</summary>
@@ -249,16 +304,21 @@ Run `make`: **4 PASS, 1 FAIL**. Now t3 fails with `assert 42 == 0`: the test add
 
 ## Step F: clear (address 0x08)
 
-**Your turn:** add one more `else if`: "if writing **and** the address is 0x08, coins becomes 0". It's the same shape as Step E.
+You already know everything you need for this one. In words, we want: **"otherwise, if the CPU is writing to address 0x08, coins becomes 0."**
 
-Common mistakes:
-- Using `6'h0` instead of `6'h8`. 0x00 is COINS, the one the CPU *reads*.
-- A missing `end`. Count your `begin`s and `end`s; they must match.
+It doesn't matter *what* number the CPU writes. The spec says that writing anything to CLEAR sets the coins back to 0, so we don't need `data_in` this time.
+
+**Your turn.** Add one more `else if` underneath the one you wrote in Step E. There are no gaps to fill in this time, so try writing the whole thing yourself. Here are some hints:
+
+- **The shape** is the same as Step E: two conditions joined with `&&`, then one line that changes `coins`.
+- **The address** is 0x08 this time. Be careful not to use `6'h0`: that's COINS, the one the CPU *reads*.
+- **The new value** is the same one you used for reset in Step D.
+- **The `end`s:** if you get a confusing error, count your `begin`s and `end`s. There should be the same number of each.
 
 <details markdown="1">
 <summary>Show the answer</summary>
 
-Again, this is the whole `always` block:
+Again, this is the whole `always` block. **Replace** yours with it.
 
 ```verilog
 always @(posedge clk) begin
@@ -272,6 +332,8 @@ always @(posedge clk) begin
 end
 ```
 
+Read it from top to bottom and it's the whole coin counter in one sentence: "every time the clock ticks, if reset is on, go to 0, otherwise, if the CPU writes to ADD, add the coins, otherwise, if the CPU writes to CLEAR, go to 0". If none of those are true, `coins` just keeps its value.
+
 </details>
 
 Run `make`. You're aiming for:
@@ -280,7 +342,7 @@ Run `make`. You're aiming for:
 ** TESTS=5 PASS=5 FAIL=0 SKIP=0 **
 ```
 
-🎉 **You've designed working chip hardware and proved it with tests.** Take a screenshot and send it to your team's chat.
+**You've designed working chip hardware and proved it with tests.** Take a screenshot and send it to your team's chat.
 
 <details markdown="1">
 <summary>Show the complete answer</summary>
